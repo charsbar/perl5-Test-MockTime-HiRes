@@ -57,9 +57,15 @@ BEGIN {
     *Time::HiRes::gettimeofday = sub () {
         return Test::MockTime::HiRes::gettimeofday($hires_gettimeofday);
     };
-    *Time::HiRes::sleep = sub (;@) {
-        return Test::MockTime::HiRes::_sleep($_[0], $hires_sleep);
-    };
+    if ($Time::HiRes::VERSION >= 1.9779) {
+        *Time::HiRes::sleep = sub (;$) {
+            return Test::MockTime::HiRes::_sleep($_[0], $hires_sleep);
+        };
+    } else {
+        *Time::HiRes::sleep = sub (;@) {
+            return Test::MockTime::HiRes::_sleep($_[0], $hires_sleep);
+        };
+    }
     *Time::HiRes::usleep = sub ($) {
         return Test::MockTime::HiRes::_sleep($_[0], $hires_usleep, 1000_000);
     };
